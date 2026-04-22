@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --rg:       #C4906A;
+  --rg-light: #DDB89A;
+  --rg-pale:  #F0D9CC;
+  --rg-dark:  #9A6A47;
+  --cream:    #F5EFE6;
+  --ink:      #1C1A18;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #FAF6F0;
+  color: #1C1A18;
+}
+
+/* ── Utilitários Yume ── */
+@layer components {
+  .btn-primary {
+    @apply bg-ink text-rg-light px-6 py-3 text-xs tracking-widest uppercase
+           transition-all duration-200 hover:bg-rg-dark rounded-sm;
+  }
+  .btn-outline {
+    @apply border border-border text-muted px-5 py-2 text-xs tracking-wider uppercase
+           transition-all duration-200 hover:border-rg hover:text-rg-dark rounded-sm bg-white;
+  }
+  .btn-gold {
+    @apply bg-rg-dark text-white px-6 py-3 text-xs tracking-widest uppercase
+           transition-all duration-200 hover:bg-ink rounded-sm;
+  }
+  .input-yume {
+    @apply w-full border border-border rounded px-4 py-3 text-sm bg-white
+           focus:outline-none focus:border-rg text-ink placeholder:text-muted
+           transition-colors;
+  }
+  .label-yume {
+    @apply block text-xs uppercase tracking-widest text-muted mb-2;
+  }
+  .card-yume {
+    @apply bg-white border border-border rounded-md overflow-hidden
+           transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+  }
+  .badge-ok      { @apply bg-emerald-50 text-emerald-700 text-xs px-3 py-1 rounded-full; }
+  .badge-low     { @apply bg-amber-50   text-amber-700   text-xs px-3 py-1 rounded-full; }
+  .badge-out     { @apply bg-red-50     text-red-700     text-xs px-3 py-1 rounded-full; }
+  .badge-online  { @apply bg-blue-50    text-blue-700    text-xs px-3 py-1 rounded-full; }
+  .badge-pres    { @apply bg-purple-50  text-purple-700  text-xs px-3 py-1 rounded-full; }
+  .badge-vend    { @apply bg-green-50   text-green-700   text-xs px-3 py-1 rounded-full; }
+}
+
+/* ── Scrollbar discreta ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #FAF6F0; }
+::-webkit-scrollbar-thumb { background: #DDB89A; border-radius: 3px; }
