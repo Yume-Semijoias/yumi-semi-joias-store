@@ -1,15 +1,21 @@
 'use client'
 // app/carrinho/page.tsx
 
+export const dynamic = 'force-dynamic'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import Header from '@/components/loja/Header'
 import { ItemCarrinho } from '@/lib/supabase'
 import { formatarMoeda } from '@/lib/pix'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 export default function Carrinho() {
+  const flags = useFeatureFlags()
   const [itens, setItens] = useState<ItemCarrinho[]>([])
+
+  const cartDisabled = flags.catalogo_somente || !flags.carrinho_ativo
 
   const carregar = () => {
     const raw = localStorage.getItem('yume_carrinho')
@@ -36,6 +42,19 @@ export default function Carrinho() {
   const remover = (id: string) => salvar(itens.filter(i => i.produto.id !== id))
 
   const total = itens.reduce((s, i) => s + i.produto.preco * i.quantidade, 0)
+
+  if (cartDisabled) {
+    return (
+      <>
+        <Header />
+        <div className="max-w-4xl mx-auto px-6 py-24 text-center">
+          <h1 className="font-cinzel text-2xl text-ink2 tracking-widest mb-6">Carrinho desativado</h1>
+          <p className="text-muted mb-8">O modo catálogo está ativo, então o carrinho não está disponível.</p>
+          <Link href="/loja" className="btn-primary">Ver Catálogo</Link>
+        </div>
+      </>
+    )
+  }
 
   return (
     <>
