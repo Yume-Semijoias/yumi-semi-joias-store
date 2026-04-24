@@ -1,4 +1,7 @@
 'use client'
+
+export const dynamic = 'force-dynamic'
+
 // app/checkout/page.tsx
 
 import { useEffect, useState } from 'react'
@@ -7,10 +10,12 @@ import Header from '@/components/loja/Header'
 import { createClient, ItemCarrinho, EnderecoEntrega } from '@/lib/supabase'
 import { gerarPixCopiaCola, formatarMoeda } from '@/lib/pix'
 import { v4 as uuidv4 } from 'uuid'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 type Etapa = 'endereco' | 'revisao' | 'pagamento'
 
 export default function Checkout() {
+  const flags = useFeatureFlags()
   const router = useRouter()
   const [etapa, setEtapa]   = useState<Etapa>('endereco')
   const [itens, setItens]   = useState<ItemCarrinho[]>([])
@@ -29,7 +34,21 @@ export default function Checkout() {
     createClient().auth.getUser().then(({ data }) => setUserId(data.user?.id || null))
   }, [])
 
+  const checkoutDisabled = flags.catalogo_somente || !flags.checkout_ativo
   const total = itens.reduce((s, i) => s + i.produto.preco * i.quantidade, 0)
+
+  if (checkoutDisabled) {
+    return (
+      <>
+        <Header />
+        <div className="max-w-xl mx-auto px-6 py-24 text-center">
+          <h1 className="font-cinzel text-2xl text-ink2 tracking-widest mb-6">Checkout desativado</h1>
+          <p className="text-muted mb-8">O modo catálogo está ativo, então finalizar pedido não está disponível.</p>
+          <a href="/loja" className="btn-primary">Voltar ao catálogo</a>
+        </div>
+      </>
+    )
+  }
 
   async function finalizarPedido() {
     if (!userId) { router.push('/conta/login?next=/checkout'); return }
