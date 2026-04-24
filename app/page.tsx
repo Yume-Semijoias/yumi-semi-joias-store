@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 // app/page.tsx — Página inicial da Yume
 
 import Link from 'next/link'
