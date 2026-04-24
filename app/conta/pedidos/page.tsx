@@ -1,11 +1,14 @@
 'use client'
 // app/conta/pedidos/page.tsx
 
+export const dynamic = 'force-dynamic'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/loja/Header'
 import { createClient, Pedido } from '@/lib/supabase'
 import { formatarMoeda } from '@/lib/pix'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   pendente:             { label: 'Pendente',             cls: 'badge-low' },
@@ -17,6 +20,7 @@ const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
 }
 
 export default function MeusPedidos() {
+  const flags = useFeatureFlags()
   const router  = useRouter()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
@@ -38,6 +42,21 @@ export default function MeusPedidos() {
     }
     carregar()
   }, [])
+
+  const pedidosDisabled = flags.catalogo_somente || !flags.pedidos_ativos
+
+  if (pedidosDisabled) {
+    return (
+      <>
+        <Header />
+        <div className="max-w-3xl mx-auto px-6 py-24 text-center">
+          <h1 className="font-cinzel text-2xl text-ink2 tracking-widest mb-6">Pedidos desativados</h1>
+          <p className="text-muted mb-8">O modo catálogo está ativo, então o histórico de pedidos não está disponível.</p>
+          <a href="/loja" className="btn-primary">Ver Catálogo</a>
+        </div>
+      </>
+    )
+  }
 
   return (
     <>
