@@ -1,12 +1,15 @@
 'use client'
 // app/admin/page.tsx — Painel Administrativo Yume
 
+export const dynamic = 'force-dynamic'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient, Produto, Pedido, Vendedor } from '@/lib/supabase'
 import { formatarMoeda } from '@/lib/pix'
+import { FeatureFlags, normalizeFlags } from '@/lib/featureFlags'
 
-type Aba = 'dashboard' | 'produtos' | 'estoque' | 'pedidos' | 'vendedores' | 'vendas'
+type Aba = 'dashboard' | 'produtos' | 'estoque' | 'pedidos' | 'vendedores' | 'vendas' | 'configuracoes'
 
 const STATUS_OPTIONS = ['pendente','aguardando_pagamento','pago','enviado','concluido','cancelado']
 
@@ -17,6 +20,8 @@ export default function Admin() {
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [pedidos, setPedidos]   = useState<Pedido[]>([])
   const [vendedores, setVend]   = useState<Vendedor[]>([])
+  const [flags, setFlags]       = useState<FeatureFlags | null>(null)
+  const [savingFlag, setSavingFlag] = useState(false)
   const [busca, setBusca]       = useState('')
 
   // modal produto
@@ -32,7 +37,7 @@ export default function Admin() {
       const { data: perfil } = await supabase.from('perfis').select('is_admin').eq('id', user.id).single()
       if (!perfil?.is_admin) { router.push('/'); return }
       setAut(true)
-      carregar(supabase)
+      await Promise.all([carregar(supabase), carregarConfig()])
     }
     init()
   }, [])
@@ -48,6 +53,27 @@ export default function Admin() {
     setProdutos(p || [])
     setPedidos(ped || [])
     setVend(v || [])
+  }
+
+  async function carregarConfig() {
+    const resp = await fetch('/api/admin/configuracoes')
+    const json = await resp.json()
+    setFlags(normalizeFlags(json.data || []))
+  }
+
+  async function atualizarFlag(chave: keyof FeatureFlags, valor: boolean) {
+    if (!flags) return
+    setSavingFlag(true)
+    const resp = await fetch('/api/admin/configuracoes', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chave, valor }),
+    })
+    const json = await resp.json()
+    if (json.ok) {
+      setFlags({ ...flags, [chave]: valor })
+    }
+    setSavingFlag(false)
   }
 
   // ── Produto ──
@@ -99,6 +125,7 @@ export default function Admin() {
     { id:'pedidos',    icon:'🧾', label:'Pedidos'      },
     { id:'vendedores', icon:'👥', label:'Vendedores'   },
     { id:'vendas',     icon:'📈', label:'Relatório'    },
+    { id:'configuracoes', icon:'⚙️', label:'Configurações' },
   ]
 
   return (
@@ -363,6 +390,43 @@ export default function Admin() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        )}
+
+        {aba === 'configuracoes' && (
+          <div>
+            <div className="bg-white border-b border-border px-8 py-5">
+              <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Configurações</h1>
+              <p className="text-xs text-muted mt-1">Ative ou desative recursos do site.</p>
+            </div>
+            <div className="p-8 space-y-4">
+              {flags ? (
+                ([
+                  { chave: 'catalogo_somente', label: 'Modo catálogo somente' },
+                  { chave: 'carrinho_ativo', label: 'Carrinho ativo' },
+                  { chave: 'checkout_ativo', label: 'Checkout ativo' },
+                  { chave: 'pedidos_ativos', label: 'Pedidos ativos' },
+                  { chave: 'login_ativo', label: 'Login ativo' },
+                ] as const).map(item => (
+                  <div key={item.chave} className="flex items-center justify-between bg-white border border-border rounded-md p-4">
+                    <div>
+                      <div className="font-cinzel text-sm text-ink2">{item.label}</div>
+                      <div className="text-xs text-muted">{item.chave === 'catalogo_somente' ? 'Exibe apenas catálogo e desabilita compras.' : 'Permite este recurso no site.'}</div>
+                    </div>
+                    <label className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={flags[item.chave]}
+                        onChange={e => atualizarFlag(item.chave, e.target.checked)}
+                        disabled={savingFlag}
+                        className="h-5 w-5 rounded border border-border"
+                      />
+                    </label>
+                  </div>
+                ))) : (
+                <div className="text-center text-muted py-10">Carregando configurações...</div>
+              )}
             </div>
           </div>
         )}
