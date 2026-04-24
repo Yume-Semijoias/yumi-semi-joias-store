@@ -8,10 +8,12 @@ import Link from 'next/link'
 import Header from '@/components/loja/Header'
 import { createClient, Produto, ItemCarrinho } from '@/lib/supabase'
 import { formatarMoeda } from '@/lib/pix'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 export default function PaginaProduto() {
   const params  = useParams()
   const router  = useRouter()
+  const flags = useFeatureFlags()
   const [produto, setProduto] = useState<Produto | null>(null)
   const [qty, setQty]         = useState(1)
   const [msg, setMsg]         = useState('')
@@ -35,8 +37,10 @@ export default function PaginaProduto() {
 
   const esgotado = produto.estoque === 0
   const baixo    = produto.estoque > 0 && produto.estoque <= produto.estoque_min
+  const commerceDisabled = flags.catalogo_somente || !flags.carrinho_ativo || !flags.checkout_ativo
 
   function adicionarCarrinho() {
+    if (!produto || commerceDisabled) return
     const raw   = localStorage.getItem('yume_carrinho')
     const itens: ItemCarrinho[] = raw ? JSON.parse(raw) : []
     const idx   = itens.findIndex(i => i.produto.id === produto.id)
@@ -106,7 +110,7 @@ export default function PaginaProduto() {
             <p className="font-garamond text-muted text-lg leading-relaxed mb-8">{produto.descricao}</p>
 
             {/* Quantidade */}
-            {!esgotado && (
+            {!esgotado && !commerceDisabled && (
               <div className="flex items-center gap-4 mb-6">
                 <span className="label-yume mb-0">Quantidade</span>
                 <div className="flex items-center border border-border rounded">
@@ -121,18 +125,25 @@ export default function PaginaProduto() {
             )}
 
             {/* Botão */}
+            {commerceDisabled && (
+              <div className="bg-cream2 border border-border rounded-md p-5 mb-6">
+                <p className="text-sm text-muted">Modo catálogo ativo. Compras e carrinho estão desativados.</p>
+              </div>
+            )}
             {msg ? (
               <div className="bg-emerald-50 text-emerald-700 text-sm py-3 px-5 rounded text-center mb-4">{msg}</div>
             ) : (
-              <button onClick={adicionarCarrinho} disabled={esgotado}
+              <button onClick={adicionarCarrinho} disabled={esgotado || commerceDisabled}
                 className="btn-primary w-full py-4 text-sm mb-3 disabled:opacity-40 disabled:cursor-not-allowed">
-                {esgotado ? 'Produto Esgotado' : '+ Adicionar ao Carrinho'}
+                {commerceDisabled ? 'Compra desativada' : esgotado ? 'Produto Esgotado' : '+ Adicionar ao Carrinho'}
               </button>
             )}
 
-            <Link href="/carrinho" className="btn-outline w-full py-3 text-center text-sm">
-              Ver Carrinho
-            </Link>
+            {!commerceDisabled && (
+              <Link href="/carrinho" className="btn-outline w-full py-3 text-center text-sm">
+                Ver Carrinho
+              </Link>
+            )}
 
             {/* Garantias */}
             <div className="mt-8 pt-6 border-t border-border grid grid-cols-3 gap-4 text-center">
