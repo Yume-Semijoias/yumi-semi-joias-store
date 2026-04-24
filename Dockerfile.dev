@@ -1,0 +1,17 @@
+# Development Dockerfile — faster rebuilds, includes source maps
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package.json package-lock.json* ./
+
+# Install all dependencies (use npm install if lock file doesn't exist)
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+# Copy project files
+COPY . .
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
