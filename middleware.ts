@@ -3,6 +3,18 @@
 
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { createSupabaseAdmin } from '@/lib/supabase-server'
+import { normalizeFlags, DEFAULT_FEATURE_FLAGS } from '@/lib/featureFlags'
+
+async function carregarFlags() {
+  try {
+    const supabase = createSupabaseAdmin()
+    const { data } = await supabase.from('configuracoes').select('chave, valor')
+    return normalizeFlags(data || [])
+  } catch (error) {
+    return DEFAULT_FEATURE_FLAGS
+  }
+}
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } })
@@ -12,13 +24,13 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name) { return request.cookies.get(name)?.value },
-        set(name, value, options) {
+        get(name: string) { return request.cookies.get(name)?.value },
+        set(name: string, value: string, options: any) {
           request.cookies.set({ name, value, ...options })
           response = NextResponse.next({ request: { headers: request.headers } })
           response.cookies.set({ name, value, ...options })
         },
-        remove(name, options) {
+        remove(name: string, options: any) {
           request.cookies.set({ name, value: '', ...options })
           response = NextResponse.next({ request: { headers: request.headers } })
           response.cookies.set({ name, value: '', ...options })
@@ -27,10 +39,33 @@ export async function middleware(request: NextRequest) {
     }
   )
 
+  const flags = await carregarFlags()
+  const catalogoSomente = flags.catalogo_somente
+  const carrinhoAtivo = !catalogoSomente && flags.carrinho_ativo
+  const checkoutAtivo = !catalogoSomente && flags.checkout_ativo
+  const pedidosAtivos = !catalogoSomente && flags.pedidos_ativos
+  const loginAtivo = !catalogoSomente && flags.login_ativo
+
   // Atualiza a sessão (renova token se necessário)
   const { data: { user } } = await supabase.auth.getUser()
 
   const path = request.nextUrl.pathname
+
+  if (path.startsWith('/carrinho') && !carrinhoAtivo) {
+    return NextResponse.redirect(new URL('/loja', request.url))
+  }
+
+  if (path.startsWith('/checkout') && !checkoutAtivo) {
+    return NextResponse.redirect(new URL('/loja', request.url))
+  }
+
+  if (path.startsWith('/conta/pedidos') && !pedidosAtivos) {
+    return NextResponse.redirect(new URL('/conta', request.url))
+  }
+
+  if ((path.startsWith('/conta/login') || path.startsWith('/conta/cadastro')) && !loginAtivo) {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
 
   // Rotas que exigem login
   const rotasProtegidas = ['/conta/pedidos', '/conta/perfil', '/checkout']
