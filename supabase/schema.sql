@@ -59,6 +59,20 @@ create table public.vendedores (
   criado_em   timestamptz default now()
 );
 
+-- ── Configurações de recursos ───────────────────────
+create table public.configuracoes (
+  chave text primary key,
+  valor boolean not null default false,
+  descricao text
+);
+
+insert into public.configuracoes (chave, valor, descricao) values
+  ('catalogo_somente', false, 'Modo catálogo sem carrinho e checkout'),
+  ('carrinho_ativo', true, 'Permite usar o carrinho'),
+  ('checkout_ativo', true, 'Permite finalizar o checkout'),
+  ('pedidos_ativos', true, 'Permite visualizar pedidos no painel do cliente'),
+  ('login_ativo', true, 'Permite login e cadastro dos clientes');
+
 -- ── Pedidos ────────────────────────────────────────
 create type tipo_venda as enum ('online', 'presencial', 'vendedor');
 create type status_pedido as enum ('pendente', 'aguardando_pagamento', 'pago', 'enviado', 'concluido', 'cancelado');
