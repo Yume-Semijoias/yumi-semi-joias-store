@@ -20,8 +20,13 @@ function LoginForm() {
   async function entrar(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true); setErro('')
-    const { error } = await createClient().auth.signInWithPassword({ email, password: senha })
-    if (error) { setErro('E-mail ou senha incorretos.'); setLoading(false) }
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: senha }),
+    })
+    const result = await response.json()
+    if (!response.ok) { setErro(result.error); setLoading(false) }
     else router.push(next)
   }
 
