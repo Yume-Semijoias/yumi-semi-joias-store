@@ -5,12 +5,17 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Produto } from '@/lib/supabase'
 import { formatarMoeda } from '@/lib/pix'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 export default function ProdutoCard({ produto }: { produto: Produto }) {
+  const flags = useFeatureFlags()
   const esgotado = produto.estoque === 0
   const baixo    = produto.estoque > 0 && produto.estoque <= produto.estoque_min
+  const disableCommerce = flags.catalogo_somente || !flags.carrinho_ativo
 
   function adicionarCarrinho(e: React.MouseEvent) {
+    e.preventDefault()
+    if (esgotado || disableCommerce) return
     e.preventDefault()
     if (esgotado) return
     const raw   = localStorage.getItem('yume_carrinho')
@@ -58,10 +63,10 @@ export default function ProdutoCard({ produto }: { produto: Produto }) {
           </span>
           <button
             onClick={adicionarCarrinho}
-            disabled={esgotado}
+            disabled={esgotado || disableCommerce}
             className="btn-primary text-[10px] py-2 px-4 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {esgotado ? 'Esgotado' : '+ Adicionar'}
+            {disableCommerce ? 'Compra desativada' : esgotado ? 'Esgotado' : '+ Adicionar'}
           </button>
         </div>
       </div>
