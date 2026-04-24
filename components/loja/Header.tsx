@@ -4,8 +4,10 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
+import { useFeatureFlags } from '@/lib/useFeatureFlags'
 
 export default function Header() {
+  const flags = useFeatureFlags()
   const [cartCount, setCartCount] = useState(0)
   const [usuario, setUsuario] = useState<{ nome: string } | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -35,6 +37,10 @@ export default function Header() {
       }
     })
   }, [])
+
+  const showCart = !flags.catalogo_somente && flags.carrinho_ativo
+  const showLogin = !flags.catalogo_somente && flags.login_ativo
+  const showPedidos = !flags.catalogo_somente && flags.pedidos_ativos
 
   return (
     <header className="bg-parchment/95 backdrop-blur border-b border-border sticky top-0 z-50 shadow-sm">
@@ -73,7 +79,7 @@ export default function Header() {
               </button>
               {menuOpen && (
                 <div className="absolute right-0 top-full mt-2 bg-white border border-border rounded shadow-lg w-40 py-1 z-50">
-                  <Link href="/conta/pedidos" className="block px-4 py-2 text-sm text-ink hover:bg-cream">Meus Pedidos</Link>
+                  {showPedidos && <Link href="/conta/pedidos" className="block px-4 py-2 text-sm text-ink hover:bg-cream">Meus Pedidos</Link>}
                   <Link href="/conta" className="block px-4 py-2 text-sm text-ink hover:bg-cream">Meu Perfil</Link>
                   <Link href="/admin" className="block px-4 py-2 text-sm text-rg-dark hover:bg-cream border-t border-border">Painel Admin</Link>
                   <button onClick={async () => { await createClient().auth.signOut(); window.location.href = '/' }}
@@ -84,14 +90,18 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link href="/conta/login" className="text-xs tracking-wider uppercase text-muted hover:text-rg-dark transition-colors">
-              Entrar
-            </Link>
+            showLogin ? (
+              <Link href="/conta/login" className="text-xs tracking-wider uppercase text-muted hover:text-rg-dark transition-colors">
+                Entrar
+              </Link>
+            ) : null
           )}
 
-          <Link href="/carrinho" className="bg-ink text-rg-light flex items-center gap-2 px-4 py-2 rounded-sm text-xs tracking-wider hover:bg-rg-dark transition-colors">
-            🛍 <span className="bg-rg text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">{cartCount}</span>
-          </Link>
+          {showCart && (
+            <Link href="/carrinho" className="bg-ink text-rg-light flex items-center gap-2 px-4 py-2 rounded-sm text-xs tracking-wider hover:bg-rg-dark transition-colors">
+              🛍 <span className="bg-rg text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">{cartCount}</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>
