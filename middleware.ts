@@ -63,7 +63,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/conta', request.url))
   }
 
-  if ((path.startsWith('/conta/login') || path.startsWith('/conta/cadastro')) && !loginAtivo) {
+  const nextUrl = request.nextUrl.searchParams.get('next')
+  const isAdminLogin = path.startsWith('/conta/login') && nextUrl === '/admin'
+
+  if ((path.startsWith('/conta/login') || path.startsWith('/conta/cadastro')) && !loginAtivo && !isAdminLogin) {
     return NextResponse.redirect(new URL('/', request.url))
   }
 
