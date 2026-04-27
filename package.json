@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "migrate:db": "bash scripts/migrate-db.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.3.0",
