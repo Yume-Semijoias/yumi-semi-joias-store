@@ -61,13 +61,15 @@ export default function ProdutoCard({ produto }: { produto: Produto }) {
           <span className="font-cormorant text-2xl text-rg-dark font-semibold">
             {formatarMoeda(produto.preco)}
           </span>
-          <button
-            onClick={adicionarCarrinho}
-            disabled={esgotado || disableCommerce}
-            className="btn-primary text-[10px] py-2 px-4 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {disableCommerce ? 'Compra desativada' : esgotado ? 'Esgotado' : '+ Adicionar'}
-          </button>
+          {!disableCommerce && (
+            <button
+              onClick={adicionarCarrinho}
+              disabled={esgotado}
+              className="btn-primary text-[10px] py-2 px-4 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {esgotado ? 'Esgotado' : '+ Adicionar'}
+            </button>
+          )}
         </div>
       </div>
     </Link>
