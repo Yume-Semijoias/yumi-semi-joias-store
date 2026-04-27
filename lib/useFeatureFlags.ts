@@ -3,8 +3,16 @@
 import { useEffect, useState } from 'react'
 import { FeatureFlags, normalizeFlags, DEFAULT_FEATURE_FLAGS } from '@/lib/featureFlags'
 
+const INITIAL_FEATURE_FLAGS: FeatureFlags = {
+  catalogo_somente: false,
+  carrinho_ativo: false,
+  checkout_ativo: false,
+  pedidos_ativos: false,
+  login_ativo: false,
+}
+
 export function useFeatureFlags() {
-  const [flags, setFlags] = useState<FeatureFlags>(DEFAULT_FEATURE_FLAGS)
+  const [flags, setFlags] = useState<FeatureFlags>(INITIAL_FEATURE_FLAGS)
 
   useEffect(() => {
     fetch('/api/configuracoes')
@@ -15,7 +23,7 @@ export function useFeatureFlags() {
         }
       })
       .catch(() => {
-        setFlags(DEFAULT_FEATURE_FLAGS)
+        setFlags(INITIAL_FEATURE_FLAGS)
       })
   }, [])
 
