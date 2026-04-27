@@ -9,6 +9,7 @@ const INITIAL_FEATURE_FLAGS: FeatureFlags = {
   checkout_ativo: false,
   pedidos_ativos: false,
   login_ativo: false,
+  loaded: false,
 }
 
 export function useFeatureFlags() {
@@ -19,11 +20,13 @@ export function useFeatureFlags() {
       .then(res => res.json())
       .then(data => {
         if (data?.data) {
-          setFlags(normalizeFlags(data.data))
+          setFlags({ ...normalizeFlags(data.data), loaded: true })
+        } else {
+          setFlags({ ...INITIAL_FEATURE_FLAGS, loaded: true })
         }
       })
       .catch(() => {
-        setFlags(INITIAL_FEATURE_FLAGS)
+        setFlags({ ...INITIAL_FEATURE_FLAGS, loaded: true })
       })
   }, [])
 

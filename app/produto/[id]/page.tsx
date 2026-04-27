@@ -125,7 +125,7 @@ export default function PaginaProduto() {
             )}
 
             {/* Botão */}
-            {commerceDisabled && (
+            {commerceDisabled && flags.loaded && (
               <div className="bg-cream2 border border-border rounded-md p-5 mb-6">
                 <p className="text-sm text-muted">Modo catálogo ativo. Compras e carrinho estão desativados.</p>
               </div>
@@ -133,10 +133,12 @@ export default function PaginaProduto() {
             {msg ? (
               <div className="bg-emerald-50 text-emerald-700 text-sm py-3 px-5 rounded text-center mb-4">{msg}</div>
             ) : (
-              <button onClick={adicionarCarrinho} disabled={esgotado || commerceDisabled}
-                className="btn-primary w-full py-4 text-sm mb-3 disabled:opacity-40 disabled:cursor-not-allowed">
-                {commerceDisabled ? 'Compra desativada' : esgotado ? 'Produto Esgotado' : '+ Adicionar ao Carrinho'}
-              </button>
+              !commerceDisabled && (
+                <button onClick={adicionarCarrinho} disabled={esgotado}
+                  className="btn-primary w-full py-4 text-sm mb-3 disabled:opacity-40 disabled:cursor-not-allowed">
+                  {esgotado ? 'Produto Esgotado' : '+ Adicionar ao Carrinho'}
+                </button>
+              )
             )}
 
             {!commerceDisabled && (

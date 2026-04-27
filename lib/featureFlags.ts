@@ -4,6 +4,7 @@ export type FeatureFlags = {
   checkout_ativo: boolean
   pedidos_ativos: boolean
   login_ativo: boolean
+  loaded: boolean
 }
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
@@ -12,6 +13,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   checkout_ativo: true,
   pedidos_ativos: true,
   login_ativo: true,
+  loaded: true,
 }
 
 export function normalizeFlags(rows: { chave: string; valor: boolean }[]): FeatureFlags {
