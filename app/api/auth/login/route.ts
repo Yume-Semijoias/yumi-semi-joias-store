@@ -1,11 +1,12 @@
 // app/api/auth/login/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase-server'
+import { createSupabaseAdmin, createSupabaseServer } from '@/lib/supabase-server'
 
 export async function POST(request: NextRequest) {
   const { email, password } = await request.json()
 
-  const supabase = createClient()
+  const supabase = createSupabaseServer()
+  const admin = createSupabaseAdmin()
 
   // Try to sign in
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -20,8 +21,8 @@ export async function POST(request: NextRequest) {
   // If email not confirmed, check if user is admin
   if (error.message.includes('Email not confirmed')) {
     // Get user by email
-    const { data: userData, error: userError } = await supabase.auth.admin.getUserByEmail(email)
-    if (userError || !userData.user) {
+    const { data: userData, error: userError } = await admin.auth.admin.getUserByEmail(email)
+    if (userError || !userData?.user) {
       return NextResponse.json({ error: 'E-mail ou senha incorretos.' }, { status: 401 })
     }
 
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     }
 
     // User is admin, confirm the email
-    const { error: confirmError } = await supabase.auth.admin.updateUserById(userId, {
+    const { error: confirmError } = await admin.auth.admin.updateUserById(userId, {
       email_confirmed_at: new Date().toISOString(),
     })
 
