@@ -20,13 +20,18 @@ export async function POST(request: NextRequest) {
 
   // If email not confirmed, check if user is admin
   if (error.message.includes('Email not confirmed')) {
-    // Get user by email
-    const { data: userData, error: userError } = await admin.auth.admin.getUserByEmail(email)
-    if (userError || !userData?.user) {
+    // Get user by email via auth.users (service role)
+    const { data: userData, error: userError } = await admin
+      .from('auth.users')
+      .select('id')
+      .eq('email', email)
+      .single()
+
+    if (userError || !userData?.id) {
       return NextResponse.json({ error: 'E-mail ou senha incorretos.' }, { status: 401 })
     }
 
-    const userId = userData.user.id
+    const userId = userData.id
 
     // Check if user is admin in perfis table
     const { data: perfil, error: perfilError } = await supabase
@@ -41,7 +46,7 @@ export async function POST(request: NextRequest) {
 
     // User is admin, confirm the email
     const { error: confirmError } = await admin.auth.admin.updateUserById(userId, {
-      email_confirmed_at: new Date().toISOString(),
+      email_confirm: true,
     })
 
     if (confirmError) {
