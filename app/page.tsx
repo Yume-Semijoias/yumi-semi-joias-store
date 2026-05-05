@@ -32,9 +32,7 @@ export default async function Home() {
       <section className="relative bg-ink min-h-[580px] flex items-center justify-center text-center overflow-hidden px-6 py-24">
         {/* Kanji decorativo */}
         <span className="absolute inset-0 flex items-center justify-center font-serif text-[420px] text-rg opacity-[0.055] pointer-events-none select-none leading-none">夢</span>
-        {/* Círculos */}
-        <div className="absolute w-[520px] h-[520px] rounded-full border border-rg/10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute w-[370px] h-[370px] rounded-full border border-rg/7  top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+
 
         <div className="relative z-10 max-w-2xl">
           <div className="flex items-center justify-center gap-4 mb-5">
