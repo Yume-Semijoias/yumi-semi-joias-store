@@ -69,6 +69,28 @@ NEXT_PUBLIC_PIX_CIDADE=Sua Cidade
 
 ## PASSO 4 — Rodar localmente (para testar)
 
+### Opção A: Com Docker (recomendado)
+
+**Pré-requisitos:** Docker Desktop deve estar instalado
+
+```bash
+# Garantir que o .env.local está preenchido
+cat .env.local
+
+# Iniciar os containers
+docker-compose up --build
+
+# Abrir no navegador
+http://localhost:3000
+```
+
+**Para parar o servidor:**
+```bash
+docker-compose down
+```
+
+### Opção B: Sem Docker (npm local)
+
 ```bash
 # Instalar dependências
 npm install
