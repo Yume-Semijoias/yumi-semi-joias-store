@@ -129,40 +129,60 @@ export default function Admin() {
   ]
 
   return (
-    <div className="flex h-screen bg-[#F0EBE3]">
-      {/* Sidebar */}
-      <aside className="w-56 bg-ink flex-shrink-0 flex flex-col">
-        <div className="p-6 border-b border-white/10">
-          <div className="font-cinzel text-rg-light tracking-widest text-sm">YUME</div>
-          <div className="font-garamond italic text-muted text-xs mt-1">Painel Admin</div>
-        </div>
-        <nav className="flex-1 py-4">
-          {SIDEBAR.map(s => (
-            <button key={s.id} onClick={() => setAba(s.id)}
-              className={`w-full flex items-center gap-3 px-6 py-3.5 text-xs tracking-wider transition-all text-left border-l-2
-                ${aba === s.id ? 'bg-rg/10 text-rg-light border-rg' : 'text-white/40 border-transparent hover:text-white/70 hover:bg-white/5'}`}>
-              <span>{s.icon}</span> {s.label}
-            </button>
-          ))}
-        </nav>
-        <button onClick={() => { supabase.auth.signOut(); router.push('/') }}
-          className="p-4 text-xs text-white/30 hover:text-white/60 transition-colors text-left border-t border-white/10">
-          ← Sair do painel
-        </button>
-      </aside>
+    <div className="min-h-screen bg-[#F0EBE3]">
+      <div className="lg:flex min-h-screen">
+        {/* Sidebar */}
+        <aside className="hidden lg:flex w-56 bg-ink flex-shrink-0 flex flex-col">
+          <div className="p-6 border-b border-white/10">
+            <div className="font-cinzel text-rg-light tracking-widest text-sm">YUME</div>
+            <div className="font-garamond italic text-muted text-xs mt-1">Painel Admin</div>
+          </div>
+          <nav className="flex-1 py-4">
+            {SIDEBAR.map(s => (
+              <button key={s.id} onClick={() => setAba(s.id)}
+                className={`w-full flex items-center gap-3 px-6 py-3.5 text-xs tracking-wider transition-all text-left border-l-2
+                  ${aba === s.id ? 'bg-rg/10 text-rg-light border-rg' : 'text-white/40 border-transparent hover:text-white/70 hover:bg-white/5'}`}>
+                <span>{s.icon}</span> {s.label}
+              </button>
+            ))}
+          </nav>
+          <button onClick={() => { supabase.auth.signOut(); router.push('/') }}
+            className="p-4 text-xs text-white/30 hover:text-white/60 transition-colors text-left border-t border-white/10">
+            ← Sair do painel
+          </button>
+        </aside>
 
-      {/* Conteúdo */}
-      <main className="flex-1 overflow-y-auto">
+        {/* Conteúdo */}
+        <main className="flex-1 overflow-y-auto">
+          <div className="lg:hidden bg-ink px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-cinzel text-rg-light tracking-widest text-sm">YUME</div>
+                <div className="font-garamond italic text-muted text-[11px] mt-1">Painel Admin</div>
+              </div>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <div className="flex gap-2 min-w-max pr-4">
+                {SIDEBAR.map(s => (
+                  <button key={s.id} onClick={() => setAba(s.id)}
+                    className={`flex items-center gap-2 min-w-max rounded-full border border-white/10 px-4 py-2 text-[11px] tracking-wide transition-all
+                      ${aba === s.id ? 'bg-rg/10 text-rg-light border-rg' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}`}>
+                    <span>{s.icon}</span> {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
         {/* ─ DASHBOARD ─ */}
         {aba === 'dashboard' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Dashboard</h1>
               <p className="text-xs text-muted mt-1">Visão geral do negócio</p>
             </div>
-            <div className="p-8">
-              <div className="grid grid-cols-4 gap-5 mb-8">
+            <div className="p-4 md:p-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
                 {[
                   { icon:'💰', val: formatarMoeda(receita),   label:'Receita Confirmada' },
                   { icon:'🧾', val: pedidos.length,           label:'Total de Pedidos'   },
@@ -177,9 +197,9 @@ export default function Admin() {
                 ))}
               </div>
               {/* Últimos pedidos */}
-              <div className="bg-white border border-border rounded-md overflow-hidden">
+              <div className="bg-white border border-border rounded-md overflow-x-auto">
                 <div className="px-6 py-4 border-b border-border"><span className="font-cinzel text-sm tracking-wider">Últimos Pedidos</span></div>
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="text-[10px] uppercase tracking-widest text-muted bg-parchment">
                     <th className="text-left px-6 py-3">Pedido</th><th className="text-left px-4 py-3">Cliente</th>
                     <th className="text-left px-4 py-3">Total</th><th className="text-left px-4 py-3">Status</th>
@@ -203,14 +223,14 @@ export default function Admin() {
         {/* ─ PRODUTOS ─ */}
         {aba === 'produtos' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5 flex items-center justify-between">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div><h1 className="font-cinzel text-xl text-ink2 tracking-wide">Produtos</h1><p className="text-xs text-muted mt-1">Gerencie o catálogo</p></div>
               <button onClick={() => abrirModal()} className="btn-gold text-xs py-2.5 px-5">+ Novo Produto</button>
             </div>
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍  Buscar produto..." className="input-yume max-w-sm mb-6" />
-              <div className="bg-white border border-border rounded-md overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="bg-white border border-border rounded-md overflow-x-auto">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="text-[10px] uppercase tracking-widest text-muted bg-parchment border-b border-border">
                     <th className="text-left px-6 py-3">Produto</th><th className="text-left px-4 py-3">Preço</th>
                     <th className="text-left px-4 py-3">Estoque</th><th className="text-left px-4 py-3">Status</th><th className="px-4 py-3"></th>
@@ -242,13 +262,13 @@ export default function Admin() {
         {/* ─ ESTOQUE ─ */}
         {aba === 'estoque' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Controle de Estoque</h1>
               <p className="text-xs text-muted mt-1">Estoque unificado — online + presencial + vendedores</p>
             </div>
-            <div className="p-8">
-              <div className="bg-white border border-border rounded-md overflow-hidden">
-                <table className="w-full text-sm">
+            <div className="p-4 md:p-8">
+              <div className="bg-white border border-border rounded-md overflow-x-auto">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="text-[10px] uppercase tracking-widest text-muted bg-parchment border-b border-border">
                     <th className="text-left px-6 py-3">Produto</th><th className="text-left px-4 py-3">Atual</th>
                     <th className="text-left px-4 py-3">Mínimo</th><th className="text-left px-4 py-3">Status</th><th className="px-4 py-3">Ajustar</th>
@@ -283,11 +303,11 @@ export default function Admin() {
         {/* ─ PEDIDOS ─ */}
         {aba === 'pedidos' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Pedidos</h1>
               <p className="text-xs text-muted mt-1">Gerencie e atualize o status dos pedidos</p>
             </div>
-            <div className="p-8 space-y-4">
+            <div className="p-4 md:p-8 space-y-4">
               {pedidos.map(p => (
                 <div key={p.id} className="bg-white border border-border rounded-md overflow-hidden">
                   <div className="flex items-center justify-between px-6 py-4 bg-parchment border-b border-border flex-wrap gap-3">
@@ -324,10 +344,10 @@ export default function Admin() {
         {/* ─ VENDEDORES ─ */}
         {aba === 'vendedores' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Vendedores</h1>
             </div>
-            <div className="p-8 space-y-4">
+            <div className="p-4 md:p-8 space-y-4">
               {vendedores.map(v => (
                 <div key={v.id} className="bg-white border border-border rounded-md p-6 flex items-center gap-5">
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-rg to-rg-dark flex items-center justify-center text-white text-xl shrink-0">👤</div>
@@ -351,11 +371,11 @@ export default function Admin() {
         {/* ─ RELATÓRIO ─ */}
         {aba === 'vendas' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Relatório de Vendas</h1>
             </div>
-            <div className="p-8">
-              <div className="grid grid-cols-3 gap-5 mb-8">
+            <div className="p-4 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
                 {(['online','presencial','vendedor'] as const).map(tipo => {
                   const total = pedidos.filter(p=>p.tipo_venda===tipo && ['pago','enviado','concluido'].includes(p.status)).reduce((s,p)=>s+p.total,0)
                   const icons = { online:'🌐', presencial:'🏪', vendedor:'🤝' }
@@ -369,8 +389,8 @@ export default function Admin() {
                   )
                 })}
               </div>
-              <div className="bg-white border border-border rounded-md overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="bg-white border border-border rounded-md overflow-x-auto">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="text-[10px] uppercase tracking-widest text-muted bg-parchment border-b border-border">
                     <th className="text-left px-6 py-3">Pedido</th><th className="text-left px-4 py-3">Data</th>
                     <th className="text-left px-4 py-3">Canal</th><th className="text-left px-4 py-3">Cliente</th>
@@ -396,11 +416,11 @@ export default function Admin() {
 
         {aba === 'configuracoes' && (
           <div>
-            <div className="bg-white border-b border-border px-8 py-5">
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
               <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Configurações</h1>
               <p className="text-xs text-muted mt-1">Ative ou desative recursos do site.</p>
             </div>
-            <div className="p-8 space-y-4">
+            <div className="p-4 md:p-8 space-y-4">
               {flags ? (
                 ([
                   { chave: 'catalogo_somente', label: 'Modo catálogo somente' },
@@ -474,5 +494,6 @@ export default function Admin() {
         </div>
       )}
     </div>
-  )
-}
+    </div>
+    )
+  }
