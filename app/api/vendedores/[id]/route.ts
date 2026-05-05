@@ -13,14 +13,19 @@ export async function PUT(req: NextRequest, { params }: Params) {
   if (!user) return resErro('Não autorizado', 401)
   if (!await isAdmin(user.id)) return resErro('Acesso restrito', 403)
 
-  const { nome, telefone, comissao, area } = await req.json()
+  const { nome, telefone, observacao, comissao, ativo } = await req.json()
   const supabase = createSupabaseAdmin()
 
   const atualizacao: Record<string, unknown> = {}
-  if (nome)      atualizacao.nome = nome.trim()
-  if (telefone)  atualizacao.telefone = telefone
-  if (comissao)  atualizacao.comissao = parseFloat(comissao)
-  if (area)      atualizacao.area = area
+  if (nome)        atualizacao.nome = nome.trim()
+  if (telefone !== undefined)  atualizacao.telefone = telefone
+  if (observacao !== undefined) atualizacao.observacao = observacao
+  if (comissao !== undefined) {
+    const comissaoValor = parseFloat(comissao)
+    if (Number.isNaN(comissaoValor)) return resErro('Comissão inválida')
+    atualizacao.comissao = comissaoValor
+  }
+  if (ativo !== undefined) atualizacao.ativo = ativo
 
   const { data, error } = await supabase
     .from('vendedores').update(atualizacao).eq('id', params.id).select().single()
@@ -37,8 +42,8 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
 
   const supabase = createSupabaseAdmin()
   const { error } = await supabase
-    .from('vendedores').update({ ativo: false }).eq('id', params.id)
+    .from('vendedores').delete().eq('id', params.id)
 
   if (error) return resErro('Erro ao remover vendedor', 500)
-  return resOk({ mensagem: 'Vendedor desativado' })
+  return resOk({ mensagem: 'Vendedor removido' })
 }

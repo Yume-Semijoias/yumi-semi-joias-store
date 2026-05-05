@@ -51,13 +51,14 @@ create table public.produtos (
 -- ── Vendedores ─────────────────────────────────────
 create table public.vendedores (
   id          uuid default uuid_generate_v4() primary key,
-  nome        text not null,
-  telefone    text,
-  comissao    numeric(5,2) default 10,  -- percentual ex: 10.00 = 10%
-  area        text,
-  ativo       boolean default true,
+  nome        varchar(255) not null,
+  telefone    char(15),  -- formato: (XX) XXXXX-XXXX
+  observacao  text,
   criado_em   timestamptz default now()
 );
+
+ALTER TABLE public.vendedores
+  ADD COLUMN IF NOT EXISTS observacao text;
 
 -- ── Configurações de recursos ───────────────────────
 create table public.configuracoes (

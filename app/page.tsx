@@ -3,14 +3,14 @@ export const dynamic = 'force-dynamic'
 // app/page.tsx — Página inicial da Yume
 
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase'
+import { createSupabaseServer } from '@/lib/supabase-server'
 import Header from '@/components/loja/Header'
 import ProdutoCard from '@/components/loja/ProdutoCard'
 
 export const revalidate = 60 // revalida a cada 60 segundos
 
 async function getProdutosDestaque() {
-  const supabase = createClient()
+  const supabase = createSupabaseServer()
   const { data } = await supabase
     .from('produtos')
     .select('*, categorias(nome, slug)')
