@@ -13,24 +13,11 @@ export async function GET(req: NextRequest) {
 
   const supabase = createSupabaseAdmin()
 
-  // Busca vendedores + total de vendas confirmadas
   const { data: vendedores, error } = await supabase
     .from('vendedores').select('*').order('nome')
   if (error) return resErro('Erro ao buscar vendedores', 500)
 
-  // Adiciona total de vendas por vendedor
-  const resultado = await Promise.all(vendedores.map(async v => {
-    const { data: pedidos } = await supabase
-      .from('pedidos')
-      .select('total, comissao_valor')
-      .eq('vendedor_id', v.id)
-      .in('status', ['pago','enviado','concluido'])
-    const totalVendas     = pedidos?.reduce((s, p) => s + p.total, 0) || 0
-    const totalComissao   = pedidos?.reduce((s, p) => s + p.comissao_valor, 0) || 0
-    return { ...v, total_vendas: totalVendas, total_comissao: totalComissao }
-  }))
-
-  return resOk(resultado)
+  return resOk(vendedores)
 }
 
 export async function POST(req: NextRequest) {
@@ -39,14 +26,15 @@ export async function POST(req: NextRequest) {
   if (!user) return resErro('Não autorizado', 401)
   if (!await isAdmin(user.id)) return resErro('Acesso restrito', 403)
 
-  const { nome, telefone, comissao, area } = await req.json()
-  if (!nome?.trim())                        return resErro('Nome é obrigatório')
-  if (!comissao || isNaN(parseFloat(comissao))) return resErro('Comissão inválida')
+  const { nome, telefone, observacao, comissao, ativo } = await req.json()
+  if (!nome?.trim()) return resErro('Nome é obrigatório')
+  const comissaoValor = parseFloat(comissao)
+  if (Number.isNaN(comissaoValor) || comissaoValor < 0) return resErro('Comissão inválida')
 
   const supabase = createSupabaseAdmin()
   const { data, error } = await supabase
     .from('vendedores')
-    .insert({ nome: nome.trim(), telefone, comissao: parseFloat(comissao), area })
+    .insert({ nome: nome.trim(), telefone, observacao, comissao: comissaoValor, ativo: ativo !== false })
     .select().single()
 
   if (error) return resErro('Erro ao criar vendedor: ' + error.message, 500)
