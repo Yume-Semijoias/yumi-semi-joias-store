@@ -22,9 +22,9 @@ fi
 
 echo "Running Supabase schema migration against $DB_HOST"
 
-docker run --rm \
+docker run --rm --network host \
   -v "$PWD":/app \
   -w /app \
   -e PGPASSWORD="$SUPABASE_DATABASE_PASSWORD" \
   postgres:alpine \
-  psql "postgresql://postgres@$DB_HOST:5432/postgres" -f /app/supabase/schema.sql
+  psql "postgresql://postgres@$DB_HOST:5432/postgres?sslmode=require" -f /app/supabase/schema.sql
