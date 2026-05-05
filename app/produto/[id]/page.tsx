@@ -125,11 +125,7 @@ export default function PaginaProduto() {
             )}
 
             {/* Botão */}
-            {commerceDisabled && flags.loaded && (
-              <div className="bg-cream2 border border-border rounded-md p-5 mb-6">
-                <p className="text-sm text-muted">Modo catálogo ativo. Compras e carrinho estão desativados.</p>
-              </div>
-            )}
+            
             {msg ? (
               <div className="bg-emerald-50 text-emerald-700 text-sm py-3 px-5 rounded text-center mb-4">{msg}</div>
             ) : (
