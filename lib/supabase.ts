@@ -61,10 +61,11 @@ export type PedidoItem = {
 export type Vendedor = {
   id: string
   nome: string
-  telefone: string
+  telefone: string | null
   comissao: number
-  area: string
   ativo: boolean
+  observacao: string | null
+  criado_em: string
 }
 
 export type Perfil = {
