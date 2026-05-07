@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "migrate:db": "bash scripts/migrate-db.sh"
+    "migrate": "bash scripts/migrate-db.sh",
+    "migrate:schema": "bash scripts/migrate-db.sh --schema-only",
+    "migrate:seed": "bash scripts/migrate-db.sh --seed-only"
   },
   "dependencies": {
     "@supabase/ssr": "^0.3.0",
