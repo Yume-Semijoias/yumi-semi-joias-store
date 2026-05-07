@@ -20,11 +20,60 @@ if [[ "$DB_HOST" == *.supabase.co ]] && [[ "$DB_HOST" != db.* ]]; then
   DB_HOST="db.$DB_HOST"
 fi
 
-echo "Running Supabase schema migration against $DB_HOST"
+# Default: run both schema and seed
+RUN_SCHEMA=true
+RUN_SEED=true
 
-docker run --rm --network host \
-  -v "$PWD":/app \
-  -w /app \
-  -e PGPASSWORD="$SUPABASE_DATABASE_PASSWORD" \
-  postgres:alpine \
-  psql "postgresql://postgres@$DB_HOST:5432/postgres?sslmode=require" -f /app/supabase/schema.sql
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --schema-only)
+      RUN_SEED=false
+      shift
+      ;;
+    --seed-only)
+      RUN_SCHEMA=false
+      shift
+      ;;
+    --help|-h)
+      echo "Usage: $0 [--schema-only|--seed-only]"
+      echo "  --schema-only: Run only DDL migrations (schema.sql)"
+      echo "  --seed-only:   Run only data seeding (seed.sql)"
+      echo "  (default):     Run both schema and seed"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1"
+      echo "Use --help for usage information"
+      exit 1
+      ;;
+  esac
+done
+
+echo "Running Supabase migrations against $DB_HOST"
+
+# Run schema migrations
+if [[ "$RUN_SCHEMA" == "true" ]]; then
+  echo "→ Running schema migrations..."
+  docker run --rm --network host \
+    -v "$PWD":/app \
+    -w /app \
+    -e PGPASSWORD="$SUPABASE_DATABASE_PASSWORD" \
+    postgres:alpine \
+    psql "postgresql://postgres@$DB_HOST:5432/postgres?sslmode=require" -f /app/supabase/schema.sql
+  echo "✓ Schema migrations completed"
+fi
+
+# Run data seeding
+if [[ "$RUN_SEED" == "true" ]]; then
+  echo "→ Running data seeding..."
+  docker run --rm --network host \
+    -v "$PWD":/app \
+    -w /app \
+    -e PGPASSWORD="$SUPABASE_DATABASE_PASSWORD" \
+    postgres:alpine \
+    psql "postgresql://postgres@$DB_HOST:5432/postgres?sslmode=require" -f /app/supabase/seed.sql
+  echo "✓ Data seeding completed"
+fi
+
+echo "All migrations completed successfully!"
