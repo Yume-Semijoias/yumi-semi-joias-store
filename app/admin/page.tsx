@@ -29,6 +29,11 @@ export default function Admin() {
   const [editId, setEditId] = useState<string|null>(null)
   const [form, setForm] = useState({ nome:'', descricao:'', preco:'', categoria_id:'1', emoji:'💍', estoque:'0', estoque_min:'3', foto_url:'' })
 
+  // modal vendedor
+  const [modalVendedor, setModalVendedor] = useState(false)
+  const [editVendedorId, setEditVendedorId] = useState<string|null>(null)
+  const [formVendedor, setFormVendedor] = useState({ nome:'', telefone:'', observacao:'', comissao:'10', ativo:true })
+
   useEffect(() => {
     const init = async () => {
       const supabase = createClient()
@@ -43,6 +48,22 @@ export default function Admin() {
   }, [])
 
   const supabase = createClient()
+
+  // ── Utilitários ──
+  function formatarTelefone(telefone: string) {
+    const limpo = telefone.replace(/\D/g, '')
+    if (limpo.length === 11) {
+      return `(${limpo.slice(0,2)}) ${limpo.slice(2,7)}-${limpo.slice(7)}`
+    }
+    return telefone
+  }
+
+  function aplicarMascaraTelefone(value: string) {
+    const digitos = value.replace(/\D/g, '').slice(0, 11)
+    if (digitos.length <= 2) return digitos
+    if (digitos.length <= 7) return `(${digitos.slice(0,2)}) ${digitos.slice(2)}`
+    return `(${digitos.slice(0,2)}) ${digitos.slice(2,7)}-${digitos.slice(7)}`
+  }
 
   async function carregar(sb = supabase) {
     const [{ data: p }, { data: ped }, { data: v }] = await Promise.all([
@@ -98,6 +119,78 @@ export default function Admin() {
   async function excluirProduto(id: string) {
     if (!confirm('Remover produto?')) return
     await supabase.from('produtos').update({ ativo: false }).eq('id', id)
+    carregar()
+  }
+
+  // ── Vendedor ──
+  function abrirModalVendedor(v?: Vendedor) {
+    if (v) {
+      setEditVendedorId(v.id)
+      setFormVendedor({
+        nome: v.nome,
+        telefone: v.telefone || '',
+        observacao: v.observacao || '',
+        comissao: String(v.comissao ?? 10),
+        ativo: v.ativo ?? true,
+      })
+    } else {
+      setEditVendedorId(null)
+      setFormVendedor({ nome:'', telefone:'', observacao:'', comissao:'10', ativo:true })
+    }
+    setModalVendedor(true)
+  }
+
+  async function salvarVendedor() {
+    const nome = formVendedor.nome.trim()
+    const comissaoValor = parseFloat(formVendedor.comissao)
+    if (!nome) {
+      alert('Nome é obrigatório')
+      return
+    }
+    if (Number.isNaN(comissaoValor) || comissaoValor < 0) {
+      alert('Comissão inválida')
+      return
+    }
+
+    const dados = {
+      nome,
+      telefone: formVendedor.telefone || null,
+      observacao: formVendedor.observacao || null,
+      comissao: comissaoValor,
+      ativo: formVendedor.ativo,
+    }
+    const url = editVendedorId ? `/api/vendedores/${editVendedorId}` : '/api/vendedores'
+    let res
+    try {
+      res = await fetch(url, {
+        method: editVendedorId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(dados),
+      })
+    } catch (error) {
+      alert('Erro de rede ao salvar vendedor')
+      return
+    }
+
+    const json = await res.json()
+    if (!res.ok || json?.ok === false) {
+      alert(json?.erro || 'Erro ao salvar vendedor')
+      return
+    }
+
+    setModalVendedor(false)
+    carregar()
+  }
+
+  async function excluirVendedor(id: string) {
+    if (!confirm('Remover vendedor?')) return
+    const res = await fetch(`/api/vendedores/${id}`, { method: 'DELETE', credentials: 'include' })
+    const json = await res.json()
+    if (!res.ok || json?.ok === false) {
+      alert(json?.erro || 'Erro ao remover vendedor')
+      return
+    }
     carregar()
   }
 
@@ -344,25 +437,36 @@ export default function Admin() {
         {/* ─ VENDEDORES ─ */}
         {aba === 'vendedores' && (
           <div>
-            <div className="bg-white border-b border-border px-4 md:px-8 py-5">
-              <h1 className="font-cinzel text-xl text-ink2 tracking-wide">Vendedores</h1>
+            <div className="bg-white border-b border-border px-4 md:px-8 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div><h1 className="font-cinzel text-xl text-ink2 tracking-wide">Vendedores</h1><p className="text-xs text-muted mt-1">Gerencie os vendedores</p></div>
+              <button onClick={() => abrirModalVendedor()} className="btn-gold text-xs py-2.5 px-5">+ Novo Vendedor</button>
             </div>
-            <div className="p-4 md:p-8 space-y-4">
-              {vendedores.map(v => (
-                <div key={v.id} className="bg-white border border-border rounded-md p-6 flex items-center gap-5">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-rg to-rg-dark flex items-center justify-center text-white text-xl shrink-0">👤</div>
-                  <div className="flex-1">
-                    <div className="font-cinzel text-sm text-ink2">{v.nome}</div>
-                    <div className="text-xs text-muted mt-1">📞 {v.telefone} &nbsp;·&nbsp; 📍 {v.area}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-cormorant text-2xl text-rg-dark">{v.comissao}%</div>
-                    <div className="text-[10px] text-muted uppercase tracking-wider">comissão</div>
-                  </div>
-                </div>
-              ))}
-              <div className="bg-cream2 border border-dashed border-border rounded-md p-6 text-center text-muted text-sm">
-                Para adicionar vendedores, insira diretamente no banco de dados Supabase<br/>na tabela <code className="bg-white px-2 py-0.5 rounded text-xs">vendedores</code>.
+            <div className="p-4 md:p-8">
+              <div className="bg-white border border-border rounded-md overflow-x-auto">
+                <table className="w-full min-w-[640px] text-sm">
+                  <thead><tr className="text-[10px] uppercase tracking-widest text-muted bg-parchment border-b border-border">
+                    <th className="text-left px-6 py-3">Nome</th><th className="text-left px-4 py-3">Telefone</th>
+                    <th className="text-left px-4 py-3">Comissão</th><th className="text-left px-4 py-3">Status</th>
+                    <th className="text-left px-4 py-3">Observação</th><th className="px-4 py-3"></th>
+                  </tr></thead>
+                  <tbody>
+                    {vendedores.map(v => (
+                      <tr key={v.id} className="border-t border-border/50 hover:bg-parchment/50">
+                        <td className="px-6 py-3"><strong className="text-ink2">{v.nome}</strong></td>
+                        <td className="px-4 py-3 text-muted">{v.telefone ? formatarTelefone(v.telefone) : '-'}</td>
+                        <td className="px-4 py-3">{Number(v.comissao).toFixed(2)}%</td>
+                        <td className="px-4 py-3">
+                          <span className={`${v.ativo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} inline-flex text-[10px] uppercase px-2 py-1 rounded-full`}>{v.ativo ? 'Ativo' : 'Inativo'}</span>
+                        </td>
+                        <td className="px-4 py-3 text-muted">{v.observacao || '-'}</td>
+                        <td className="px-4 py-3 flex gap-2 justify-end">
+                          <button onClick={() => abrirModalVendedor(v)} className="text-xs border border-border px-3 py-1.5 rounded hover:border-rg hover:text-rg-dark transition-colors">✏️</button>
+                          <button onClick={() => excluirVendedor(v.id)} className="text-xs bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded hover:bg-red-100 transition-colors">🗑</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -489,6 +593,54 @@ export default function Admin() {
             <div className="px-7 py-5 border-t border-border bg-parchment flex gap-3 justify-end">
               <button onClick={() => setModal(false)} className="btn-outline">Cancelar</button>
               <button onClick={salvarProduto} className="btn-gold">Salvar Produto</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Vendedor */}
+      {modalVendedor && (
+        <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="bg-ink px-7 py-5 flex items-center justify-between">
+              <span className="font-cinzel text-cream tracking-widest">{editVendedorId ? 'Editar Vendedor' : 'Novo Vendedor'}</span>
+              <button onClick={() => setModalVendedor(false)} className="text-muted hover:text-rg-light text-xl">✕</button>
+            </div>
+            <div className="p-7 space-y-4">
+              <div>
+                <label className="label-yume">Nome *</label>
+                <input type="text" value={formVendedor.nome} placeholder="Nome do vendedor"
+                  onChange={e => setFormVendedor(prev => ({ ...prev, nome: e.target.value }))}
+                  className="input-yume" />
+              </div>
+              <div>
+                <label className="label-yume">Telefone</label>
+                <input type="text" value={formVendedor.telefone} placeholder="(XX) XXXXX-XXXX"
+                  onChange={e => setFormVendedor(prev => ({ ...prev, telefone: aplicarMascaraTelefone(e.target.value) }))}
+                  className="input-yume" maxLength={15} />
+              </div>
+              <div>
+                <label className="label-yume">Comissão (%)</label>
+                <input type="number" min="0" max="100" step="0.01" value={formVendedor.comissao}
+                  onChange={e => setFormVendedor(prev => ({ ...prev, comissao: e.target.value }))}
+                  className="input-yume" />
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="label-yume mb-0">Ativo</label>
+                <input type="checkbox" checked={formVendedor.ativo}
+                  onChange={e => setFormVendedor(prev => ({ ...prev, ativo: e.target.checked }))}
+                />
+              </div>
+              <div>
+                <label className="label-yume">Observação</label>
+                <textarea value={formVendedor.observacao} placeholder="Observações sobre o vendedor"
+                  onChange={e => setFormVendedor(prev => ({ ...prev, observacao: e.target.value }))}
+                  className="input-yume" rows={3} />
+              </div>
+            </div>
+            <div className="px-7 py-5 border-t border-border bg-parchment flex gap-3 justify-end">
+              <button onClick={() => setModalVendedor(false)} className="btn-outline">Cancelar</button>
+              <button onClick={salvarVendedor} className="btn-gold">Salvar Vendedor</button>
             </div>
           </div>
         </div>
